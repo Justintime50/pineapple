@@ -2,7 +2,7 @@
 
 ## v4.0.2 (2026-12-12)
 
-- Fixes \`repository.url\` casing to match the GitHub repository for npm provenance
+- Fixes `repository.url` casing to match the GitHub repository for npm provenance
 
 ## v4.0.1 (2026-12-12)
 
