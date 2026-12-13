@@ -1,6 +1,6 @@
 # CHANGELOG
 
-## Next Release
+## v4.0.1 (2026-12-12)
 
 - Ignores various dev-specific files in final pineapple dist archive
 - Bumps dependencies
