@@ -1,7 +1,7 @@
 {
   "name": "pineapple-library",
   "description": "CSS and Javascript web development library that supplements Bootstrap.",
-  "version": "4.0.1",
+  "version": "4.0.2",
   "scripts": {
     "compile": "./compile.sh",
     "format": "prettier --config node_modules/justintime50-styles/src/javascript/.prettierrc.yaml --write .",
@@ -16,7 +16,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/justintime50/pineapple.git"
+    "url": "git+https://github.com/Justintime50/pineapple.git"
   },
   "keywords": [
     "pineapple",
