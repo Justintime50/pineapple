@@ -6,10 +6,7 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v6
-        with:
-          node-version: '24'
+      - uses: justintime50/composite-actions/bootstrap-node@v1
       - name: Install dependencies
         run: npm install
       - name: Run CSS lint
@@ -21,10 +18,7 @@ jobs:
   compile:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v6
-        with:
-          node-version: '24'
+      - uses: justintime50/composite-actions/bootstrap-node@v1
       - name: Install dependencies
         run: npm install
       - name: Compile assets
