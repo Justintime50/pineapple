@@ -101,11 +101,13 @@ describe('pineapple', () => {
     pineapple.navFadeThreshold = 100;
     Object.defineProperty(window, 'scrollY', { configurable: true, value: 150 });
     window.dispatchEvent(new Event('scroll'));
+    vi.advanceTimersToNextFrame();
     expect(document.querySelector('.pa-nav-fade').classList.contains('opaque')).toBe(true);
     expect(document.querySelector('.pa-nav-fade a').classList.contains('opaque')).toBe(true);
 
     Object.defineProperty(window, 'scrollY', { configurable: true, value: 0 });
     window.dispatchEvent(new Event('scroll'));
+    vi.advanceTimersToNextFrame();
     expect(document.querySelector('.pa-nav-fade').classList.contains('opaque')).toBe(false);
   });
 
@@ -115,6 +117,7 @@ describe('pineapple', () => {
     loadPineapple();
     Object.defineProperty(window, 'scrollY', { configurable: true, value: 90 });
     window.dispatchEvent(new Event('scroll'));
+    vi.advanceTimersToNextFrame();
     expect(document.querySelector('.pa-nav-fade').classList.contains('opaque')).toBe(true);
   });
 
@@ -124,6 +127,7 @@ describe('pineapple', () => {
     element.getBoundingClientRect = () => ({ top: 10 });
     loadPineapple();
     window.dispatchEvent(new Event('scroll'));
+    vi.advanceTimersToNextFrame();
     expect(element.classList.contains('pa-slide')).toBe(true);
   });
 
@@ -164,6 +168,7 @@ describe('pineapple', () => {
     element.getBoundingClientRect = () => ({ top: 5000 });
     loadPineapple();
     window.dispatchEvent(new Event('scroll'));
+    vi.advanceTimersToNextFrame();
     expect(element.classList.contains('pa-slide')).toBe(false);
   });
 
@@ -179,5 +184,76 @@ describe('pineapple', () => {
     document.dispatchEvent(new Event('DOMContentLoaded'));
     document.querySelector('.btn').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
     expect(scrollTo).toHaveBeenCalled();
+  });
+  it('smooth scrolls to the top of the page for a bare # link', () => {
+    document.body.innerHTML =
+      '<nav class="navbar"></nav><a class="navbar-brand" href="#">home</a><a class="nav-link pa-noscroll" href="#">skip</a>';
+    Object.defineProperty(document.querySelector('nav'), 'offsetTop', { configurable: true, value: 80 });
+    const scrollTo = vi.fn();
+    vi.stubGlobal('scrollTo', scrollTo);
+    loadPineapple();
+
+    const link = document.querySelector('.navbar-brand');
+    const event = new MouseEvent('click', { bubbles: true, cancelable: true });
+    link.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(true);
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
+    expect(window.location.href.endsWith('#')).toBe(true);
+
+    scrollTo.mockClear();
+    const skipped = document.querySelector('.pa-noscroll');
+    let prevented;
+    skipped.addEventListener('click', (e) => {
+      prevented = e.defaultPrevented;
+      e.preventDefault();
+    });
+    skipped.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    expect(prevented).toBe(false);
+    expect(scrollTo).not.toHaveBeenCalled();
+  });
+
+  it('combines repeated scroll events into one animation frame', () => {
+    document.body.innerHTML = '<nav class="opaque pa-nav-fade"></nav><div class="pa-slideanim"></div>';
+    const nav = document.querySelector('nav');
+    const element = document.querySelector('.pa-slideanim');
+    const rect = vi.spyOn(element, 'getBoundingClientRect').mockReturnValue({ top: 10 });
+    Object.defineProperty(window, 'scrollY', { configurable: true, value: 0 });
+    const frames = [];
+    vi.stubGlobal('requestAnimationFrame', (callback) => frames.push(callback));
+    const addListener = vi.spyOn(window, 'addEventListener');
+    loadPineapple();
+    const onScroll = addListener.mock.calls.find(([type]) => type === 'scroll')[1];
+
+    onScroll();
+    onScroll();
+    onScroll();
+    expect(frames).toHaveLength(1);
+    expect(element.classList.contains('pa-slide')).toBe(false);
+    frames.shift()();
+    expect(rect).toHaveBeenCalledTimes(1);
+    expect(element.classList.contains('pa-slide')).toBe(true);
+    expect(nav.classList.contains('opaque')).toBe(false);
+
+    onScroll();
+    expect(frames).toHaveLength(1);
+    frames.shift()();
+    expect(rect).toHaveBeenCalledTimes(2);
+  });
+
+  it('limits slide animations to slide elements and inherits card text alignment', () => {
+    const style = document.createElement('style');
+    style.textContent = readFileSync(join(root, 'pineapple/dist/css/pineapple.css'), 'utf8');
+    document.head.appendChild(style);
+    try {
+      document.body.innerHTML =
+        '<div class="pa-slideanim pa-slide"></div><div class="pa-slide"></div><div style="text-align: right"><div class="pa-card"></div></div>';
+      const [internal, external, wrapper] = document.body.children;
+      expect(getComputedStyle(internal).animationName).toBe('pa-slide');
+      expect(getComputedStyle(internal).visibility).toBe('visible');
+      expect(getComputedStyle(external).animationName).not.toBe('pa-slide');
+      expect(getComputedStyle(wrapper.firstElementChild).textAlign).not.toBe('center');
+    } finally {
+      style.remove();
+    }
   });
 });

@@ -169,12 +169,5 @@
         d({ scrollable: c, method: a, startTime: h, startX: f, startY: p, x: e, y: r }));
     }
   }
-  if ('object' == typeof exports && 'undefined' != typeof module) {
-    // Keep the concatenated Pineapple export when this file is bundled after pineapple.js
-    if (typeof pineapple === 'undefined') {
-      module.exports = { polyfill: o };
-    }
-  } else {
-    o();
-  }
+  'object' == typeof exports && 'undefined' != typeof module ? (module.exports = { polyfill: o }) : o();
 })();

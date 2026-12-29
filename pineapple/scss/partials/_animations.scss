@@ -26,21 +26,19 @@
 
 .pa-slideanim {
   visibility: hidden;
+
+  // Applied by JavaScript when the element comes into view
+  &.pa-slide {
+    animation-name: pa-slide;
+    animation-duration: 1s;
+    visibility: visible;
+  }
 }
 
 // Smooth Scrolling
 
 .pa-scroll {
   text-decoration: none;
-}
-
-// .pa-slide is used internally for .pa-slideanim and is not intended
-// to be used externally via this library
-// TODO: Is there a better way to make this class "private"?
-.pa-slide {
-  animation-name: pa-slide;
-  animation-duration: 1s;
-  visibility: visible;
 }
 
 // Go from 0% to 100% opacity (see-through) and specify the percentage

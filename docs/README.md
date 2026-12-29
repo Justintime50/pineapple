@@ -201,7 +201,7 @@ The `.pa-btn` (white) and `.pa-btn-blue` classes can be used to create simple bu
 
 ### Cards
 
-The `.pa-card` class applies a card border/pop-up to the contents of the container.
+The `.pa-card` class applies a card border/pop-up to the contents of the container. Cards inherit text alignment from their parent; add `text-center` to center the content.
 
 ## Icons
 
