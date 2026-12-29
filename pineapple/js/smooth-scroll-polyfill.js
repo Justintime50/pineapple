@@ -1,5 +1,5 @@
 /**
- * This is a pollyfill that brings smooth scrolling support to Safari: https://github.com/iamdustan/smoothscroll
+ * This is a polyfill that brings smooth scrolling support to Safari: https://github.com/iamdustan/smoothscroll
  */
 
 !(function () {
@@ -169,5 +169,12 @@
         d({ scrollable: c, method: a, startTime: h, startX: f, startY: p, x: e, y: r }));
     }
   }
-  'object' == typeof exports && 'undefined' != typeof module ? (module.exports = { polyfill: o }) : o();
+  if ('object' == typeof exports && 'undefined' != typeof module) {
+    // Keep the concatenated Pineapple export when this file is bundled after pineapple.js
+    if (typeof pineapple === 'undefined') {
+      module.exports = { polyfill: o };
+    }
+  } else {
+    o();
+  }
 })();
