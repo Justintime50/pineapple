@@ -1,5 +1,5 @@
 /*
- * Pineapple v4.0.0 (https://github.com/justintime50/pineapple)
+ * Pineapple v5.0.0 (https://github.com/justintime50/pineapple)
  * CSS and Javascript web development library
  * Licensed under MIT (https://github.com/justintime50/pineapple/blob/main/LICENSE)
  */
@@ -101,101 +101,109 @@ function domReady(callback) {
 }
 
 /**
- * Only run the following wrapped code once the DOM is ready
+ * Only run the following wrapped code once the DOM is ready.
+ * Skip browser setup when the bundle is loaded outside the browser (eg: Node).
  */
-domReady(() => {
-  /* Smooth Scrolling
-   * Source: https://www.w3schools.com/bootstrap/bootstrap_theme_company.asp
-   */
-  if (!pineapple.disableSmoothScrolling) {
-    pineapple.scrollOffset = pineapple.scrollOffset = document.querySelector('.navbar')
-      ? document.querySelector('.navbar').offsetTop
-      : document.body.offsetTop;
-    // Add smooth scrolling to all links in the body (buttons must be a tags with the role of a button)
-    document.querySelectorAll('a').forEach((element) => {
-      element.addEventListener('click', function (event) {
-        // Make sure this.hash has a value before overriding default behavior
-        // TODO: A hash of `#` such as the default "home" behavior will not smooth scroll
-        if (
-          this.hash !== '' &&
-          this.pathname === location.pathname &&
-          (element.classList.contains('pa-scroll') ||
-            element.classList.contains('nav-link') ||
-            element.classList.contains('navbar-brand') ||
-            element.classList.contains('btn')) &&
-          !element.classList.contains('pa-noscroll')
-        ) {
-          // Prevent default anchor click behavior (jump to top of screen)
-          event.preventDefault();
+if (typeof document !== 'undefined') {
+  domReady(() => {
+    /* Smooth Scrolling
+     * Source: https://www.w3schools.com/bootstrap/bootstrap_theme_company.asp
+     */
+    if (!pineapple.disableSmoothScrolling) {
+      pineapple.scrollOffset = document.querySelector('.navbar')
+        ? document.querySelector('.navbar').offsetTop
+        : document.body.offsetTop;
+      // Add smooth scrolling to all links in the body (buttons must be a tags with the role of a button)
+      document.querySelectorAll('a').forEach((element) => {
+        element.addEventListener('click', function (event) {
+          // Make sure this.hash has a value before overriding default behavior
+          // TODO: A hash of `#` such as the default "home" behavior will not smooth scroll
+          if (
+            this.hash !== '' &&
+            this.pathname === location.pathname &&
+            (element.classList.contains('pa-scroll') ||
+              element.classList.contains('nav-link') ||
+              element.classList.contains('navbar-brand') ||
+              element.classList.contains('btn')) &&
+            !element.classList.contains('pa-noscroll')
+          ) {
+            // Store the URL hash (eg: #footer)
+            const hash = this.hash;
+            const target = document.getElementById(hash.replace('#', ''));
+            // Leave the default behavior alone when the hash does not match an element
+            if (!target) {
+              return;
+            }
 
-          // Store the URL hash (eg: #footer)
-          const hash = this.hash;
+            // Prevent default anchor click behavior (jump to top of screen)
+            event.preventDefault();
 
-          // Add smooth page scrolling to links
-          const hashHeight = document.getElementById(hash.replace('#', '')).offsetTop;
-          window.scrollTo({
-            top: hashHeight - pineapple.scrollOffset,
-            behavior: 'smooth', // This behavior is not compatible with Safari and requires the smooth-scroll-pollyfill: https://github.com/iamdustan/smoothscroll
-          });
+            // Add smooth page scrolling to links
+            const hashHeight = target.offsetTop;
+            window.scrollTo({
+              top: hashHeight - pineapple.scrollOffset,
+              behavior: 'smooth', // This behavior is not compatible with Safari and requires the smooth-scroll-polyfill: https://github.com/iamdustan/smoothscroll
+            });
 
-          // Don't jump to the anchor point after scrolling to the offset
-          if (history.pushState) {
-            history.pushState(null, null, hash);
-          } else {
-            // Add hash (#) to URL when done scrolling (default click behavior)
-            window.location.hash = hash;
+            // Don't jump to the anchor point after scrolling to the offset
+            if (history.pushState) {
+              history.pushState(null, null, hash);
+            } else {
+              // Add hash (#) to URL when done scrolling (default click behavior)
+              window.location.hash = hash;
+            }
+
+            // Update the navbar colors if necessary after a jump
+            navFade();
           }
-
-          // Update the navbar colors if necessary after a jump
-          navFade();
-        }
+        });
       });
-    });
-  }
-});
-
-/** Nav Fade on Scroll
- * Source: https://stackoverflow.com/questions/23976498/fading-bootstrap-navbar-on-scrolldown-while-changing-text-color
- */
-function navFade() {
-  const navFadeValue =
-    pineapple.navFadeThreshold != 500 // Not the default, user overridden
-      ? pineapple.navFadeThreshold
-      : document.getElementsByClassName('pa-banner')[0] // If there is a pineapple banner, use that height
-        ? document.getElementsByClassName('pa-banner')[0].offsetHeight
-        : pineapple.navFadeThreshold; // Fallback to the default
-  if (window.scrollY >= navFadeValue) {
-    document.querySelectorAll('.pa-nav-fade').forEach((element) => element.classList.add('opaque'));
-    document.querySelectorAll('.pa-nav-fade a').forEach((element) => element.classList.add('opaque'));
-  } else {
-    document.querySelectorAll('.pa-nav-fade').forEach((element) => element.classList.remove('opaque'));
-    document.querySelectorAll('.pa-nav-fade a').forEach((element) => element.classList.remove('opaque'));
-  }
-}
-
-/**
- * All logic that requires a `scroll` event should be placed in the following block.
- * NOTE: Be careful as everything inside this block gets run whenever the page moves even 1px
- */
-const topOfWindow = document.body.scrollTop;
-const windowHeight = window.innerHeight;
-// TODO: Look into debouncing these scroll events (if necessary due to performance drains)
-window.addEventListener('scroll', () => {
-  /** Slideanim
-   * Source: https://www.w3schools.com/bootstrap/bootstrap_theme_company.asp
-   */
-  document.body.querySelectorAll('.pa-slideanim').forEach((element) => {
-    const position = element.getBoundingClientRect().top;
-    if (position < topOfWindow + windowHeight - pineapple.slideanimThreshold) {
-      element.classList.add('pa-slide');
     }
   });
 
-  /**
-   * Nav Fade on Scroll (called inside this block, defined elsewhere)
+  /** Nav Fade on Scroll
+   * Source: https://stackoverflow.com/questions/23976498/fading-bootstrap-navbar-on-scrolldown-while-changing-text-color
    */
-  navFade();
-});
+  function navFade() {
+    const navFadeValue =
+      pineapple.navFadeThreshold != 500 // Not the default, user overridden
+        ? pineapple.navFadeThreshold
+        : document.getElementsByClassName('pa-banner')[0] // If there is a pineapple banner, use that height
+          ? document.getElementsByClassName('pa-banner')[0].offsetHeight
+          : pineapple.navFadeThreshold; // Fallback to the default
+    if (window.scrollY >= navFadeValue) {
+      document.querySelectorAll('.pa-nav-fade').forEach((element) => element.classList.add('opaque'));
+      document.querySelectorAll('.pa-nav-fade a').forEach((element) => element.classList.add('opaque'));
+    } else {
+      document.querySelectorAll('.pa-nav-fade').forEach((element) => element.classList.remove('opaque'));
+      document.querySelectorAll('.pa-nav-fade a').forEach((element) => element.classList.remove('opaque'));
+    }
+  }
+
+  /**
+   * All logic that requires a `scroll` event should be placed in the following block.
+   * NOTE: Be careful as everything inside this block gets run whenever the page moves even 1px
+   */
+  const topOfWindow = document.body.scrollTop;
+  const windowHeight = window.innerHeight;
+  // TODO: Look into debouncing these scroll events (if necessary due to performance drains)
+  window.addEventListener('scroll', () => {
+    /** Slideanim
+     * Source: https://www.w3schools.com/bootstrap/bootstrap_theme_company.asp
+     */
+    document.body.querySelectorAll('.pa-slideanim').forEach((element) => {
+      const position = element.getBoundingClientRect().top;
+      if (position < topOfWindow + windowHeight - pineapple.slideanimThreshold) {
+        element.classList.add('pa-slide');
+      }
+    });
+
+    /**
+     * Nav Fade on Scroll (called inside this block, defined elsewhere)
+     */
+    navFade();
+  });
+}
 
 // Export the module for use in Node (eg: Webpack)
 if (typeof window === 'undefined') {

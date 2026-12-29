@@ -1,5 +1,5 @@
 /*
- * Pineapple v4.0.0 (https://github.com/justintime50/pineapple)
+ * Pineapple v5.0.0 (https://github.com/justintime50/pineapple)
  * CSS and Javascript web development library
  * Licensed under MIT (https://github.com/justintime50/pineapple/blob/main/LICENSE)
  */
@@ -49,55 +49,57 @@ function domReady(callback) {
     if (document.readyState != "loading") callback(); else document.addEventListener("DOMContentLoaded", callback);
 }
 
-domReady(() => {
-    if (!pineapple.disableSmoothScrolling) {
-        pineapple.scrollOffset = pineapple.scrollOffset = document.querySelector(".navbar") ? document.querySelector(".navbar").offsetTop : document.body.offsetTop;
-        document.querySelectorAll("a").forEach(element => {
-            element.addEventListener("click", function(event) {
-                if (this.hash !== "" && this.pathname === location.pathname && (element.classList.contains("pa-scroll") || element.classList.contains("nav-link") || element.classList.contains("navbar-brand") || element.classList.contains("btn")) && !element.classList.contains("pa-noscroll")) {
-                    event.preventDefault();
-                    const hash = this.hash;
-                    const hashHeight = document.getElementById(hash.replace("#", "")).offsetTop;
-                    window.scrollTo({
-                        top: hashHeight - pineapple.scrollOffset,
-                        behavior: "smooth"
-                    });
-                    if (history.pushState) {
-                        history.pushState(null, null, hash);
-                    } else {
-                        window.location.hash = hash;
+if (typeof document !== "undefined") {
+    domReady(() => {
+        if (!pineapple.disableSmoothScrolling) {
+            pineapple.scrollOffset = document.querySelector(".navbar") ? document.querySelector(".navbar").offsetTop : document.body.offsetTop;
+            document.querySelectorAll("a").forEach(element => {
+                element.addEventListener("click", function(event) {
+                    if (this.hash !== "" && this.pathname === location.pathname && (element.classList.contains("pa-scroll") || element.classList.contains("nav-link") || element.classList.contains("navbar-brand") || element.classList.contains("btn")) && !element.classList.contains("pa-noscroll")) {
+                        const hash = this.hash;
+                        const target = document.getElementById(hash.replace("#", ""));
+                        if (!target) {
+                            return;
+                        }
+                        event.preventDefault();
+                        const hashHeight = target.offsetTop;
+                        window.scrollTo({
+                            top: hashHeight - pineapple.scrollOffset,
+                            behavior: "smooth"
+                        });
+                        if (history.pushState) {
+                            history.pushState(null, null, hash);
+                        } else {
+                            window.location.hash = hash;
+                        }
+                        navFade();
                     }
-                    navFade();
-                }
+                });
             });
-        });
-    }
-});
-
-function navFade() {
-    const navFadeValue = pineapple.navFadeThreshold != 500 ? pineapple.navFadeThreshold : document.getElementsByClassName("pa-banner")[0] ? document.getElementsByClassName("pa-banner")[0].offsetHeight : pineapple.navFadeThreshold;
-    if (window.scrollY >= navFadeValue) {
-        document.querySelectorAll(".pa-nav-fade").forEach(element => element.classList.add("opaque"));
-        document.querySelectorAll(".pa-nav-fade a").forEach(element => element.classList.add("opaque"));
-    } else {
-        document.querySelectorAll(".pa-nav-fade").forEach(element => element.classList.remove("opaque"));
-        document.querySelectorAll(".pa-nav-fade a").forEach(element => element.classList.remove("opaque"));
-    }
-}
-
-const topOfWindow = document.body.scrollTop;
-
-const windowHeight = window.innerHeight;
-
-window.addEventListener("scroll", () => {
-    document.body.querySelectorAll(".pa-slideanim").forEach(element => {
-        const position = element.getBoundingClientRect().top;
-        if (position < topOfWindow + windowHeight - pineapple.slideanimThreshold) {
-            element.classList.add("pa-slide");
         }
     });
-    navFade();
-});
+    function navFade() {
+        const navFadeValue = pineapple.navFadeThreshold != 500 ? pineapple.navFadeThreshold : document.getElementsByClassName("pa-banner")[0] ? document.getElementsByClassName("pa-banner")[0].offsetHeight : pineapple.navFadeThreshold;
+        if (window.scrollY >= navFadeValue) {
+            document.querySelectorAll(".pa-nav-fade").forEach(element => element.classList.add("opaque"));
+            document.querySelectorAll(".pa-nav-fade a").forEach(element => element.classList.add("opaque"));
+        } else {
+            document.querySelectorAll(".pa-nav-fade").forEach(element => element.classList.remove("opaque"));
+            document.querySelectorAll(".pa-nav-fade a").forEach(element => element.classList.remove("opaque"));
+        }
+    }
+    const topOfWindow = document.body.scrollTop;
+    const windowHeight = window.innerHeight;
+    window.addEventListener("scroll", () => {
+        document.body.querySelectorAll(".pa-slideanim").forEach(element => {
+            const position = element.getBoundingClientRect().top;
+            if (position < topOfWindow + windowHeight - pineapple.slideanimThreshold) {
+                element.classList.add("pa-slide");
+            }
+        });
+        navFade();
+    });
+}
 
 if (typeof window === "undefined") {
     module.exports = pineapple;
@@ -189,7 +191,13 @@ if (typeof window === "undefined") {
             });
         }
     }
-    "object" == typeof exports && "undefined" != typeof module ? module.exports = {
-        polyfill: o
-    } : o();
+    if ("object" == typeof exports && "undefined" != typeof module) {
+        if (typeof pineapple === "undefined") {
+            module.exports = {
+                polyfill: o
+            };
+        }
+    } else {
+        o();
+    }
 }();
