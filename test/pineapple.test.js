@@ -67,11 +67,11 @@ describe('pineapple', () => {
   it('counts down and shows the finished message', () => {
     document.body.innerHTML = '<div id="timer"></div>';
     const pineapple = loadPineapple();
-    const future = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000 + 3000).toISOString();
+    const future = new Date(Date.now() + 3000).toISOString();
     pineapple.countdown.init(future, 'timer', 'done');
     vi.advanceTimersByTime(1000);
-    expect(document.getElementById('timer').innerHTML).toContain('days');
-    vi.advanceTimersByTime(3 * 24 * 60 * 60 * 1000);
+    expect(document.getElementById('timer').innerHTML).toContain('seconds');
+    vi.advanceTimersByTime(4000);
     expect(document.getElementById('timer').innerHTML).toBe('done');
   });
 
