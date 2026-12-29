@@ -1,6 +1,6 @@
 name: build
 
-on: [push, pull_request]
+on: [push, pull_request, workflow_dispatch]
 
 jobs:
   lint:
@@ -23,3 +23,28 @@ jobs:
         run: npm install
       - name: Compile assets
         run: npm run compile
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        nodeversion: ['22', '24', '26']
+    steps:
+      - uses: justintime50/composite-actions/bootstrap-node@v1
+        with:
+          node-version: ${{ matrix.nodeversion }}
+      - name: Install dependencies
+        run: npm install
+      - name: Run tests
+        run: npm run test
+  coverage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: justintime50/composite-actions/bootstrap-node@v1
+      - name: Install dependencies
+        run: npm install
+      - name: Run coverage
+        run: npm run coverage
+      - uses: codecov/codecov-action@v7
+        if: github.ref == 'refs/heads/main'
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}

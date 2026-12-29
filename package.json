@@ -1,7 +1,7 @@
 {
   "name": "pineapple-library",
   "description": "CSS and Javascript web development library that supplements Bootstrap.",
-  "version": "4.0.2",
+  "version": "5.0.0",
   "scripts": {
     "compile": "./compile.sh",
     "format": "prettier --config node_modules/justintime50-styles/src/javascript/.prettierrc.yaml --write .",
@@ -9,7 +9,10 @@
     "lint-css": "npx stylelint \"**/*.scss\" --custom-syntax postcss-scss",
     "lint-css-fix": "npx stylelint \"**/*.scss\" --custom-syntax postcss-scss --fix",
     "lint-js": "eslint pineapple/js/pineapple.js -c node_modules/justintime50-styles/src/javascript/eslint.config.js",
-    "lint-js-fix": "eslint pineapple/js/pineapple.js -c node_modules/justintime50-styles/src/javascript/eslint.config.js --fix"
+    "lint-js-fix": "eslint pineapple/js/pineapple.js -c node_modules/justintime50-styles/src/javascript/eslint.config.js --fix",
+    "lint": "npm run lint-css && npm run lint-js",
+    "test": "vitest run",
+    "coverage": "vitest run --coverage"
   },
   "directories": {
     "doc": "docs"
@@ -35,15 +38,29 @@
   },
   "homepage": "https://github.com/justintime50/pineapple#readme",
   "devDependencies": {
-    "eslint": "^9.0",
-    "justintime50-styles": "^0.10.0",
-    "postcss-scss": "^4.0",
+    "@eslint/js": "^10.0.1",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "jsdom": "^31.3.0",
+    "justintime50-styles": "^0.13.2",
     "postcss": "^8.4",
-    "prettier": "^3.3",
+    "postcss-scss": "^4.0",
+    "prettier": "^3.10.3",
     "sass": "^1.77",
-    "stylelint-config-standard-scss": "^13.0",
-    "stylelint-config-standard": "^36.0",
-    "stylelint": "^16.7",
-    "uglify-js": "^3.19"
+    "stylelint": "^18.3.0",
+    "stylelint-config-standard": "^41.1.0",
+    "stylelint-config-standard-scss": "^18.0.0",
+    "uglify-js": "^3.19",
+    "vitest": "^5.1.2"
+  },
+  "files": [
+    "pineapple",
+    "templates",
+    "CHANGELOG.md",
+    "composer.json"
+  ],
+  "engines": {
+    "node": ">=22"
   }
 }
