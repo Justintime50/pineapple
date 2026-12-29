@@ -1,5 +1,5 @@
 /*!
- * Pineapple Styles v4.0.0 (https://github.com/justintime50/pineapple)
+ * Pineapple Styles v5.0.0 (https://github.com/justintime50/pineapple)
  * CSS and Javascript web development library
  * Licensed under MIT (https://github.com/justintime50/pineapple/blob/main/LICENSE)
  */
@@ -131,7 +131,6 @@
   padding: 1em;
   margin: 1em;
   display: block;
-  text-align: center;
   max-width: 100%;
   background-color: #fff;
   border-radius: 0.35em;

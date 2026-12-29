@@ -1,5 +1,22 @@
 # CHANGELOG
 
+## v5.0.0 (2026-12-28)
+
+- BREAKING: Drops support for Node versions below 22
+- BREAKING: Removes default centered text from `.pa-card`; use `text-center` to keep centering
+- Skips DOM initialization outside the browser, making Pineapple safe to import in Node and server-side rendering
+- Fixes the compiled bundles so the smooth scroll polyfill no longer overwrites the Pineapple export used by bundlers
+- Fixes smooth scrolling throwing when a link hash does not match an element
+- Adds smooth scrolling to the top of the page for links to `#`
+- Runs scroll handling at most once per animation frame
+- Limits the internal `.pa-slide` animation to `.pa-slideanim` elements
+- Fixes the playground banner button still using the old pa-btn-banner class
+- Fixes documentation that still used pa-btn-banner and put the carousel example under the YouTube heading
+- Fixes typos in the README, documentation, and smooth scroll polyfill filename
+- Removes development files from the published npm package
+- Adds Vitest tests with coverage
+- Bumps development dependencies
+
 ## v4.0.2 (2026-12-12)
 
 - Fixes `repository.url` casing to match the GitHub repository for npm provenance

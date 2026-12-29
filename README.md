@@ -28,16 +28,16 @@ Pineapple came about as a way to help me quickly build "brochure-style" websites
 
 ## Install
 
-Pineapple has been compiled into CSS from SCSS and JS. You will find either the beautified or minified equivelant of each along with source maps.
+Pineapple has been compiled into CSS from SCSS and JS. You will find either the beautified or minified equivalent of each along with source maps.
 
 ### CDN
 
 ```html
 <link
-  href="https://cdn.jsdelivr.net/npm/pineapple-library@4.0.0/pineapple/dist/css/pineapple.min.css"
+  href="https://cdn.jsdelivr.net/npm/pineapple-library@5.0.0/pineapple/dist/css/pineapple.min.css"
   rel="stylesheet"
 />
-<script src="https://cdn.jsdelivr.net/npm/pineapple-library@4.0.0/pineapple/dist/js/pineapple.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pineapple-library@5.0.0/pineapple/dist/js/pineapple.min.js"></script>
 ```
 
 ### NPM
