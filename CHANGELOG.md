@@ -1,5 +1,17 @@
 # CHANGELOG
 
+## v5.0.0 (2026-12-28)
+
+- BREAKING: Drops support for Node versions below 22
+- Fixes loading the compiled JavaScript outside the browser, which threw because it touched the document and the smooth scroll polyfill replaced the export
+- Fixes smooth scrolling throwing when a link hash does not match an element
+- Fixes the playground banner button still using the old pa-btn-banner class
+- Fixes documentation that still used pa-btn-banner and put the carousel example under the YouTube heading
+- Fixes typos in the README, documentation, and smooth scroll polyfill filename
+- Removes development files from the published npm package
+- Adds Vitest tests with coverage
+- Bumps development dependencies
+
 ## v4.0.2 (2026-12-12)
 
 - Fixes `repository.url` casing to match the GitHub repository for npm provenance
