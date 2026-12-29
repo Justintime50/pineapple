@@ -4,7 +4,8 @@
 
 - BREAKING: Drops support for Node versions below 22
 - BREAKING: Removes default centered text from `.pa-card`; use `text-center` to keep centering
-- Throws a clear error when Pineapple is loaded outside the browser and removes the Node-only export
+- Skips DOM initialization outside the browser, making Pineapple safe to import in Node and server-side rendering
+- Fixes the compiled bundles so the smooth scroll polyfill no longer overwrites the Pineapple export used by bundlers
 - Fixes smooth scrolling throwing when a link hash does not match an element
 - Adds smooth scrolling to the top of the page for links to `#`
 - Runs scroll handling at most once per animation frame

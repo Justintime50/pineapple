@@ -9,10 +9,12 @@ const sourcePath = join(root, 'pineapple/js/pineapple.js');
 const source = readFileSync(sourcePath, 'utf8');
 
 function loadPineapple() {
-  vm.runInThisContext('(function () {' + source + '\n;globalThis.__pineapple = pineapple;\n})();', {
-    filename: sourcePath,
-  });
-  return globalThis.__pineapple;
+  const module = { exports: {} };
+  vm.runInThisContext('(function (module, exports) {' + source + '\n});', { filename: sourcePath })(
+    module,
+    module.exports
+  );
+  return module.exports;
 }
 
 describe('pineapple', () => {
@@ -24,7 +26,6 @@ describe('pineapple', () => {
   afterEach(() => {
     vi.useRealTimers();
     vi.restoreAllMocks();
-    delete globalThis.__pineapple;
   });
 
   it('replaces a container with fetched HTML', async () => {
@@ -256,4 +257,24 @@ describe('pineapple', () => {
       style.remove();
     }
   });
+  it.each(['pineapple/dist/js/pineapple.js', 'pineapple/dist/js/pineapple.min.js'])(
+    'loads %s in the browser through a bundler and as a script',
+    (file) => {
+      const path = join(root, file);
+      const code = readFileSync(path, 'utf8');
+      const module = { exports: {} };
+      const bundled = vm.runInThisContext('(function (module, exports) {' + code + '\n});', {
+        filename: path,
+      });
+      bundled(module, module.exports);
+      expect(module.exports).not.toHaveProperty('polyfill');
+      const browser = vm.runInThisContext('(function () {' + code + '\n;return pineapple;\n})();', {
+        filename: path,
+      });
+      expect(module.exports.disableSmoothScrolling).toBe(false);
+      expect(module.exports.scrollOffset).toBe(document.body.offsetTop);
+      expect(browser.disableSmoothScrolling).toBe(false);
+      expect(browser.scrollOffset).toBe(document.body.offsetTop);
+    }
+  );
 });

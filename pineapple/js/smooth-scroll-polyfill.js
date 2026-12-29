@@ -169,5 +169,5 @@
         d({ scrollable: c, method: a, startTime: h, startX: f, startY: p, x: e, y: r }));
     }
   }
-  'object' == typeof exports && 'undefined' != typeof module ? (module.exports = { polyfill: o }) : o();
+  if (typeof window !== 'undefined' && typeof document !== 'undefined') o();
 })();

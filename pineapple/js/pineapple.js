@@ -4,10 +4,6 @@
  * Licensed under MIT (https://github.com/justintime50/pineapple/blob/main/LICENSE)
  */
 
-if (typeof window === 'undefined' || typeof document === 'undefined') {
-  throw new Error('Pineapple is only supported in browser environments.');
-}
-
 const pineapple = {
   disableSmoothScrolling: false,
   navFadeThreshold: 500, // Number of pixels the navbar must be scrolled before fading
@@ -107,59 +103,61 @@ function domReady(callback) {
 /**
  * Only run the following wrapped code once the DOM is ready
  */
-domReady(() => {
-  /* Smooth Scrolling
-   * Source: https://www.w3schools.com/bootstrap/bootstrap_theme_company.asp
-   */
-  if (!pineapple.disableSmoothScrolling) {
-    pineapple.scrollOffset = document.querySelector('.navbar')
-      ? document.querySelector('.navbar').offsetTop
-      : document.body.offsetTop;
-    // Add smooth scrolling to all links in the body (buttons must be a tags with the role of a button)
-    document.querySelectorAll('a').forEach((element) => {
-      element.addEventListener('click', function (event) {
-        // Make sure the link has a hash before overriding default behavior
-        if (
-          (this.hash !== '' || this.href.endsWith('#')) &&
-          this.pathname === location.pathname &&
-          (element.classList.contains('pa-scroll') ||
-            element.classList.contains('nav-link') ||
-            element.classList.contains('navbar-brand') ||
-            element.classList.contains('btn')) &&
-          !element.classList.contains('pa-noscroll')
-        ) {
-          // Store the URL hash (eg: #footer); a bare # scrolls to the top of the page
-          const hash = this.hash || '#';
-          const target = hash === '#' ? document.documentElement : document.getElementById(hash.replace('#', ''));
-          // Leave the default behavior alone when the hash does not match an element
-          if (!target) {
-            return;
+if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+  domReady(() => {
+    /* Smooth Scrolling
+     * Source: https://www.w3schools.com/bootstrap/bootstrap_theme_company.asp
+     */
+    if (!pineapple.disableSmoothScrolling) {
+      pineapple.scrollOffset = document.querySelector('.navbar')
+        ? document.querySelector('.navbar').offsetTop
+        : document.body.offsetTop;
+      // Add smooth scrolling to all links in the body (buttons must be a tags with the role of a button)
+      document.querySelectorAll('a').forEach((element) => {
+        element.addEventListener('click', function (event) {
+          // Make sure the link has a hash before overriding default behavior
+          if (
+            (this.hash !== '' || this.href.endsWith('#')) &&
+            this.pathname === location.pathname &&
+            (element.classList.contains('pa-scroll') ||
+              element.classList.contains('nav-link') ||
+              element.classList.contains('navbar-brand') ||
+              element.classList.contains('btn')) &&
+            !element.classList.contains('pa-noscroll')
+          ) {
+            // Store the URL hash (eg: #footer); a bare # scrolls to the top of the page
+            const hash = this.hash || '#';
+            const target = hash === '#' ? document.documentElement : document.getElementById(hash.replace('#', ''));
+            // Leave the default behavior alone when the hash does not match an element
+            if (!target) {
+              return;
+            }
+
+            // Prevent default anchor click behavior (jump to top of screen)
+            event.preventDefault();
+
+            // Add smooth page scrolling to links
+            window.scrollTo({
+              top: hash === '#' ? 0 : target.offsetTop - pineapple.scrollOffset,
+              behavior: 'smooth', // This behavior is not compatible with Safari and requires the smooth-scroll-polyfill: https://github.com/iamdustan/smoothscroll
+            });
+
+            // Don't jump to the anchor point after scrolling to the offset
+            if (history.pushState) {
+              history.pushState(null, null, hash);
+            } else {
+              // Add hash (#) to URL when done scrolling (default click behavior)
+              window.location.hash = hash;
+            }
+
+            // Update the navbar colors if necessary after a jump
+            navFade();
           }
-
-          // Prevent default anchor click behavior (jump to top of screen)
-          event.preventDefault();
-
-          // Add smooth page scrolling to links
-          window.scrollTo({
-            top: hash === '#' ? 0 : target.offsetTop - pineapple.scrollOffset,
-            behavior: 'smooth', // This behavior is not compatible with Safari and requires the smooth-scroll-polyfill: https://github.com/iamdustan/smoothscroll
-          });
-
-          // Don't jump to the anchor point after scrolling to the offset
-          if (history.pushState) {
-            history.pushState(null, null, hash);
-          } else {
-            // Add hash (#) to URL when done scrolling (default click behavior)
-            window.location.hash = hash;
-          }
-
-          // Update the navbar colors if necessary after a jump
-          navFade();
-        }
+        });
       });
-    });
-  }
-});
+    }
+  });
+}
 
 /** Nav Fade on Scroll
  * Source: https://stackoverflow.com/questions/23976498/fading-bootstrap-navbar-on-scrolldown-while-changing-text-color
@@ -184,30 +182,37 @@ function navFade() {
  * All logic that requires a `scroll` event should be placed in the following block.
  * NOTE: Be careful as everything inside this block gets run whenever the page moves even 1px
  */
-const topOfWindow = document.body.scrollTop;
-const windowHeight = window.innerHeight;
-// Run scroll handling at most once per animation frame
-let scrollPending = false;
-window.addEventListener('scroll', () => {
-  if (scrollPending) {
-    return;
-  }
-  scrollPending = true;
-  requestAnimationFrame(() => {
-    scrollPending = false;
-    /** Slideanim
-     * Source: https://www.w3schools.com/bootstrap/bootstrap_theme_company.asp
-     */
-    document.body.querySelectorAll('.pa-slideanim').forEach((element) => {
-      const position = element.getBoundingClientRect().top;
-      if (position < topOfWindow + windowHeight - pineapple.slideanimThreshold) {
-        element.classList.add('pa-slide');
-      }
-    });
+if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+  const topOfWindow = document.body.scrollTop;
+  const windowHeight = window.innerHeight;
+  // Run scroll handling at most once per animation frame
+  let scrollPending = false;
+  window.addEventListener('scroll', () => {
+    if (scrollPending) {
+      return;
+    }
+    scrollPending = true;
+    requestAnimationFrame(() => {
+      scrollPending = false;
+      /** Slideanim
+       * Source: https://www.w3schools.com/bootstrap/bootstrap_theme_company.asp
+       */
+      document.body.querySelectorAll('.pa-slideanim').forEach((element) => {
+        const position = element.getBoundingClientRect().top;
+        if (position < topOfWindow + windowHeight - pineapple.slideanimThreshold) {
+          element.classList.add('pa-slide');
+        }
+      });
 
-    /**
-     * Nav Fade on Scroll (called inside this block, defined elsewhere)
-     */
-    navFade();
+      /**
+       * Nav Fade on Scroll (called inside this block, defined elsewhere)
+       */
+      navFade();
+    });
   });
-});
+}
+
+// Export the module for bundlers and Node
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = pineapple;
+}
