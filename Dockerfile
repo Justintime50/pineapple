@@ -1,1 +1,1 @@
-FROM justintime50/nginx-php:8.4-40
+FROM justintime50/nginx-php:8.6-40
